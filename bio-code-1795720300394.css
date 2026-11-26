@@ -1,0 +1,488 @@
+:root {
+  --bg-start: #072f2b;
+  --bg-end: #0f4c5c;
+  --surface: #ffffff;
+  --surface-soft: #f2f8f7;
+  --text: #102a2e;
+  --text-muted: #47666b;
+  --primary: #0f8b6d;
+  --primary-dark: #0a6851;
+  --accent: #1d9bf0;
+  --opt-a: #d94848;
+  --opt-b: #1e6fd9;
+  --opt-c: #d48a00;
+  --opt-d: #178a4c;
+  --correct: #15803d;
+  --wrong: #b91c1c;
+  --border: #cde0dd;
+  --radius: 16px;
+  --font-scale: 1;
+  --shadow: 0 12px 30px rgba(4, 28, 32, 0.22);
+}
+
+body.high-contrast {
+  --bg-start: #000000;
+  --bg-end: #000000;
+  --surface: #0a0a0a;
+  --surface-soft: #1a1a1a;
+  --text: #ffffff;
+  --text-muted: #f5f500;
+  --primary: #ffff00;
+  --primary-dark: #ffd000;
+  --border: #ffffff;
+  --opt-a: #ff4d4d;
+  --opt-b: #4da6ff;
+  --opt-c: #ffcc00;
+  --opt-d: #33cc66;
+}
+
+body.high-contrast .btn-primary {
+  color: #000000;
+}
+
+body.dyslexic-mode {
+  letter-spacing: 0.06em;
+  word-spacing: 0.14em;
+  line-height: 1.7;
+}
+
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: calc(16px * var(--font-scale));
+  color: var(--text);
+  background: linear-gradient(145deg, var(--bg-start), var(--bg-end));
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Cabeçalho */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: rgba(5, 25, 29, 0.55);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, #22c55e, #0ea5e9);
+  color: #04211c;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.15em;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Botões gerais */
+button {
+  font-family: inherit;
+  font-size: 1em;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 2px;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  padding: 14px 24px;
+  font-weight: 800;
+  font-size: 1.08em;
+  width: 100%;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--surface-soft);
+  color: var(--text);
+  border-color: var(--border);
+  padding: 10px 16px;
+  font-weight: 700;
+}
+
+.btn-secondary:hover {
+  filter: brightness(0.96);
+}
+
+/* Container principal */
+main {
+  width: 100%;
+  max-width: 920px;
+  margin: 22px auto 40px;
+  padding: 0 16px;
+  flex: 1;
+}
+
+.card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+h1, h2, h3 {
+  margin-top: 0;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  margin-top: -6px;
+  margin-bottom: 20px;
+}
+
+/* Lobby */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-weight: 700;
+  font-size: 0.95em;
+}
+
+select,
+input[type="text"] {
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 1em;
+  font-family: inherit;
+}
+
+.mode-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.mode-card {
+  text-align: left;
+  padding: 14px;
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+}
+
+.mode-card.active {
+  border-color: var(--primary);
+  background: rgba(15, 139, 109, 0.12);
+  box-shadow: 0 0 0 2px rgba(15, 139, 109, 0.25);
+}
+
+.mode-card strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.02em;
+}
+
+.mode-card small {
+  color: var(--text-muted);
+  display: block;
+  line-height: 1.35;
+}
+
+.players-box {
+  background: var(--surface-soft);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.players-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+Aqui está o projeto **BioArena** separado em três arquivos independentes (**`index.html`**, **`style.css`** e **`script.js`**). Basta criar ou enviar esses três arquivos na mesma pasta do seu repositório no GitHub.
+
+### 1. `index.html`
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioArena</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">🌿</span>
+      <span>BioArena</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnHome" class="btn-ghost hidden">🏠 Início</button>
+      <button type="button" id="btnA11y" class="btn-ghost" aria-haspopup="dialog">♿ Acessibilidade</button>
+    </div>
+  </header>
+
+  <div id="srStatus" class="sr-only" aria-live="polite"></div>
+
+  <main>
+    <!-- TELA INICIAL / LOBBY -->
+    <section id="screenLobby" class="card">
+      <h1>Bem-vindo ao BioArena</h1>
+      <p class="subtitle">Quiz educativo de Biologia e Mudanças Climáticas. Responda sozinho ou em grupo, um jogador de cada vez.</p>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label>Modo de jogo</label>
+        <div class="mode-cards" role="radiogroup" aria-label="Escolha o modo de jogo">
+          <button type="button" class="mode-card active" data-mode="solo">
+            <strong>👤 1 Jogador</strong>
+            <small>Jogue no seu ritmo com pontuação por velocidade e explicações a cada questão.</small>
+          </button>
+          <button type="button" class="mode-card" data-mode="secret">
+            <strong>🙈 Turno Secreto</strong>
+            <small>Todos respondem à mesma pergunta, um de cada vez. A resposta aparece no fim da rodada.</small>
+          </button>
+          <button type="button" class="mode-card" data-mode="turn">
+            <strong>🎯 Pergunta por Turno</strong>
+            <small>Cada jogador recebe sua própria pergunta na sua vez e vê na hora se acertou.</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="playersBox" class="players-box hidden">
+        <div class="players-header">
+          <strong>Jogadores (2 a 4 pessoas)</strong>
+          <div class="players-controls">
+            <button type="button" id="btnRemovePlayer" class="btn-secondary">− Jogador</button>
+            <button type="button" id="btnAddPlayer" class="btn-secondary">+ Jogador</button>
+          </div>
+        </div>
+        <div id="playersList" class="players-list"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="selectCategory">Categoria</label>
+          <select id="selectCategory">
+            <option value="all">🌍 Todas as Categorias (50 perguntas)</option>
+            <option value="Mudanças Climáticas">🌡️ Mudanças Climáticas (10)</option>
+            <option value="Citologia">🔬 Citologia (10)</option>
+            <option value="Genética & Evolução">🧬 Genética & Evolução (10)</option>
+            <option value="Ecologia">🌱 Ecologia (10)</option>
+            <option value="Corpo Humano">🫀 Corpo Humano (10)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectCount">Quantidade de perguntas</label>
+          <select id="selectCount">
+            <option value="5">5 perguntas (Partida rápida)</option>
+            <option value="10" selected>10 perguntas (Padrão)</option>
+            <option value="20">20 perguntas (Desafio)</option>
+            <option value="50">Todas disponíveis</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">🚀 Começar Partida</button>
+    </section>
+
+    <!-- TELA PASSA O APARELHO -->
+    <section id="screenPass" class="card pass-card hidden">
+      <div class="pass-emoji" aria-hidden="true">📱</div>
+      <p id="passSubtitle" class="subtitle" style="margin-bottom: 4px;">Passe o aparelho para:</p>
+      <div id="passPlayerName" class="pass-player-name">Jogador 1</div>
+      <p id="passInfo" class="subtitle"></p>
+      <button type="button" id="btnReadyTurn" class="btn-primary btn-centered">Estou pronto</button>
+    </section>
+
+    <!-- TELA DO QUIZ -->
+    <section id="screenQuiz" class="card hidden">
+      <div class="turn-banner">
+        <div>
+          <small class="turn-caption">Respondendo agora</small>
+          <div id="activePlayerLabel" class="turn-active-name">Jogador 1</div>
+        </div>
+        <div id="playerChips" class="player-chips"></div>
+      </div>
+
+      <div class="quiz-meta">
+        <span id="metaProgress" class="pill">Pergunta 1 de 10</span>
+        <span id="metaCategory" class="pill">🌡️ Mudanças Climáticas</span>
+        <span id="metaTimer" class="pill timer-pill">⏱️ 30s</span>
+      </div>
+
+      <div class="timer-bar-track" aria-hidden="true">
+        <div id="timerBar" class="timer-bar-fill"></div>
+      </div>
+
+      <h2 id="questionText" class="question-text">Carregando pergunta...</h2>
+
+      <div class="options-grid" id="optionsGrid">
+        <button type="button" class="option-btn" data-index="0">
+          <span class="option-key">A</span>
+          <span class="option-label"></span>
+        </button>
+        <button type="button" class="option-btn" data-index="1">
+          <span class="option-key">B</span>
+          <span class="option-label"></span>
+        </button>
+        <button type="button" class="option-btn" data-index="2">
+          <span class="option-key">C</span>
+          <span class="option-label"></span>
+        </button>
+        <button type="button" class="option-btn" data-index="3">
+          <span class="option-key">D</span>
+          <span class="option-label"></span>
+        </button>
+      </div>
+
+      <div id="feedbackBox" class="feedback-box hidden" role="status">
+        <div id="feedbackTitle" class="feedback-title"></div>
+        <div id="roundResults" class="round-results hidden"></div>
+        <div id="didYouKnow" class="did-you-know"></div>
+      </div>
+
+      <button type="button" id="btnNext" class="btn-primary hidden">Próxima Pergunta ➡️</button>
+      <p class="hint-keys">Dica: clique em uma opção ou use as teclas 1–4 ou A–D no teclado.</p>
+    </section>
+
+    <!-- TELA FINAL / PÓDIO -->
+    <section id="screenPodium" class="card hidden">
+      <h2 class="podium-heading">🏆 Fim de Partida — BioArena</h2>
+      <p id="podiumSummary" class="subtitle text-center"></p>
+      <div id="podiumList" class="podium-list"></div>
+      <div class="podium-actions">
+        <button type="button" id="btnPlayAgain" class="btn-primary">🔄 Jogar Novamente</button>
+        <button type="button" id="btnBackLobby" class="btn-secondary">⚙️ Mudar Configurações</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE ACESSIBILIDADE -->
+  <div id="a11yModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="a11yTitle">
+    <div class="modal-panel">
+      <h2 id="a11yTitle" style="margin-bottom: 12px;">♿ Central de Acessibilidade</h2>
+
+      <div class="a11y-row">
+        <span>Tamanho do texto</span>
+        <div class="font-controls">
+          <button type="button" id="btnFontDown" class="btn-secondary">A−</button>
+          <button type="button" id="btnFontUp" class="btn-secondary">A+</button>
+        </div>
+      </div>
+
+      <div class="a11y-row">
+        <span>Alto contraste</span>
+        <button type="button" id="btnContrast" class="btn-secondary">Desligado</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Espaçamento para dislexia</span>
+        <button type="button" id="btnDyslexic" class="btn-secondary">Desligado</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Reduzir animações</span>
+        <button type="button" id="btnMotion" class="btn-secondary">Desligado</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Tempo por pergunta</span>
+        <button type="button" id="btnTime" class="btn-secondary">30s (Padrão)</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Efeitos sonoros</span>
+        <button type="button" id="btnSound" class="btn-secondary">Ligado</button>
+      </div>
+
+      <button type="button" id="btnCloseA11y" class="btn-primary" style="margin-top: 16px;">Fechar</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

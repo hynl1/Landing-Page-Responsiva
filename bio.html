@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioArena</title>
+  <style>
+    :root {
+      --bg: #071e22;
+      --bg-card: #0e2f36;
+      --bg-soft: #143f48;
+      --text: #eef9f7;
+      --muted: #a7cfd4;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --teal: #14b8a6;
+      --border: rgba(255, 255, 255, 0.14);
+      --opt-0: #0284c7;
+      --opt-1: #0d9488;
+      --opt-2: #d97706;
+      --opt-3: #7c3aed;
+      --ok: #16a34a;
+      --err: #dc2626;
+      --radius: 14px;
+      --font-scale: 1;
+      --letter-space: normal;
+      --line-h: 1.5;
+    }
+
+    body.high-contrast {
+      --bg: #000000;
+      --bg-card: #0a0a0a;
+      --bg-soft: #1a1a1a;
+      --text: #ffffff;
+      --muted: #facc15;
+      --accent: #facc15;
+      --accent-dark: #ca8a04;
+      --border: #ffffff;
+      --opt-0: #003b8e;
+      --opt-1: #005b4f;
+      --opt-2: #8a4b00;
+      --opt-3: #4c1d95;
+    }
+
+    body.font-large { --font-scale: 1.15; }
+    body.font-xlarge { --font-scale: 1.3; }
+    body.dyslexia {
+      --letter-space: 0.06em;
+      --line-h: 1.85;
+      word-spacing: 0.14em;
+    }
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      letter-spacing: var(--letter-space);
+      line-height: var(--line-h);
+      color: var(--text);
+      background: radial-gradient(circle at top right, #114b54 0%, var(--bg) 60%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.high-contrast {
+      background: #000000;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(7, 30, 34, 0.9);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35em;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      color: #042014;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      width: 100%;
+      max-width: 920px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #042014;
+      font-weight: 800;
+      padding: 13px 22px;
+    }
+
+    body.high-contrast .btn-primary {
+      background: #facc15;
+      color: #000000;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 9px 14px;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover { filter: brightness(1.15); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 0.92em;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      text-align: left;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .mode-card.selected {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .mode-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.02em;
+    }
+
+    .mode-card small {
+      color: var(--muted);
+      display: block;
+    }
+
+    .players-box {
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .player-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .player-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .player-row input {
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .btn-remove {
+      background: rgba(220, 38, 38, 0.25);
+      color: #fecaca;
+      border: 1px solid rgba(220, 38, 38, 0.5);
+      padding: 8px 11px;
+      font-weight: 700;
+    }
+
+    /* Barra do jogador da vez */
+    .turn-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border-left: 6px solid var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .turn-who {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05em;
+    }
+
+    .turn-meta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92em;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.88em;
+    }
+
+    .timer-pill {
+      background: rgba(20, 184, 166, 0.2);
+      border-color: var(--teal);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-pill.low {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: var(--err);
+      color: #fecaca;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      transition: width 0.25s linear;
+    }
+
+    .question-text {
+      font-size: 1.28em;
+      font-weight: 800;
+      margin: 6px 0 18px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 16px;
+      border-radius: 12px;
+      color: #ffffff;
+      font-weight: 700;
+      min-height: 68px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .option-btn[data-idx="0"] { background: var(--opt-0); }
+    .option-btn[data-idx="1"] { background: var(--opt-1); }
+    .option-btn[data-idx="2"] { background: var(--opt-2); }
+    .option-btn[data-idx="3"] { background: var(--opt-3); }
+
+    .option-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .option-btn.correct {
+      background: var(--ok) !important;
+      border-color: #ffffff !important;
+      opacity: 1 !important;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.5);
+    }
+
+    .option-btn.wrong {
+      background: var(--err) !important;
+      border-color: #fecaca !important;
+      opacity: 1 !important;
+    }
+
+    .opt-key {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.08em;
+      margin-bottom: 6px;
+    }
+
+    .fact-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--muted);
+      font-size: 0.95em;
+    }
+
+    .round-summary {
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .round-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      font-size: 0.94em;
+    }
+
+    /* Tela anti-cola / troca de vez */
+    .pass-box {
+      text-align: center;
+      padding: 34px 18px;
+    }
+
+    .pass-name {
+      font-size: 1.7em;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 10px 0;
+    }
+
+    /* Pódio */
+    .podium-list {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .podium-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .podium-item.first {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.14);
+    }
+
+    /* Modal Acessibilidade */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .a11y-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .a11y-row:last-of-type { border-bottom: none; }
+
+    .toggle-btn {
+      padding: 7px 14px;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      min-width: 84px;
+    }
+
+    .toggle-btn.on {
+      background: var(--accent);
+      color: #042014;
+      border-color: var(--accent);
+    }
+
+    .hint-keys {
+      margin-top: 14px;
+      font-size: 0.85em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">🧬</div>
+      <span>BioArena</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-home" class="btn-secondary" style="display:none;">🏠 Início</button>
+      <button type="button" id="btn-a11y" class="btn-secondary" aria-haspopup="dialog" aria-controls="a11y-modal">♿ Acessibilidade</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TELA INICIAL -->
+    <section id="screen-lobby" class="screen active card" aria-label="Configuração da partida">
+      <h1>BioArena</h1>
+      <p class="subtitle">Quiz de Biologia e Mudanças Climáticas — jogue solo ou emSim, o **GitHub Pages** hospeda o **BioArena** de graça, gera um link fixo para celular e computador e permite editar o código direto pelo navegador.
+
+Abaixo está a versão corrigida do arquivo **`index.html`** (botões de resposta desbloqueados e testados para clique, toque e teclado, 50 perguntas simplificadas em 5 categorias, tempo padrão de 30 segundos, multiplayer um jogador de cada vez e painel de acessibilidade) seguida do passo a passo para colocar no ar pelo GitHub.
+
+## 1. Como publicar no GitHub Pages (direto pelo navegador)
+
+1. Acesse **github.com** e crie uma conta gratuita (ou faça login).
+2. Clique no botão **+** no canto superior direito e escolha **New repository**.
+3. Em **Repository name**, digite `bioarena`, deixe marcado como **Public** e clique em **Create repository**.
+4. Na tela seguinte, clique no link **creating a new file** (em azul, no bloco de configuração rápida).
+5. No campo de nome do arquivo, digite exatamente `index.html`.
+6. Copie **todo o código** da seção abaixo, cole na área de texto do GitHub e clique no botão verde **Commit changes** (confirme na janela que abrir).
+7. No menu superior do repositório, clique na aba **Settings** e, na barra lateral esquerda, clique em **Pages**.
+8. Em **Branch**, troque `None` para `main`, mantenha `/ (root)` e clique em **Save**.
+9. Aguarde 1 a 2 minutos e atualize a página: o link público do seu site aparecerá no topo no formato `https://seu-usuario.github.io/bioarena/`.
+
+Sempre que quiser editar o jogo depois, basta abrir o arquivo `index.html` no repositório, clicar no ícone de lápis (**Edit**) e salvar — o site atualiza sozinho em cerca de 1 minuto.
+
+---
+
+## 2. Código completo corrigido (`index.html`)
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioArena</title>
+  <style>
+    :root {
+      --bg-start: #072f2b;
+      --bg-end: #0f4c5c;
+      --surface: #ffffff;
+      --surface-soft: #f2f8f7;
+      --text: #102a2e;
+      --text-muted: #47666b;
+      --primary: #0f8b6d;
+      --primary-dark: #0a6851;
+      --accent: #1d9bf0;
+      --opt-a: #d94848;
+      --opt-b: #1e6fd9;
+      --opt-c: #d48a00;
+      --opt-d: #178a4c;
+      --correct: #15803d;
+      --wrong: #b91c1c;
+      --border: #cde0dd;
+      --radius: 16px;
+      --font-scale: 1;
+      --shadow: 0 12px 30px rgba(4, 28, 32, 0.22);
+    }
+
+    body.high-contrast {
+      --bg-start: #000000;
+      --bg-end: #000000;
+      --surface: #0a0a0a;
+      --surface-soft: #1a1a1a;
+      --text: #ffffff;
+      --text-muted: #f5f500;
+      --primary: #ffff00;
+      --primary-dark: #ffd000;
+      --border: #ffffff;
+      --opt-a: #ff4d4d;
+      --opt-b: #4da6ff;
+      --opt-c: #ffcc00;
+      --opt-d: #33cc66;
+    }
+
+    body.high-contrast .btn-primary {
+      color: #000000;
+    }
+
+    body.dyslexic-mode {
+      letter-spacing: 0.06em;
+      word-spacing: 0.14em;
+      line-height: 1.7;
+    }
+
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      color: var(--text);
+      background: linear-gradient(145deg, var(--bg-start), var(--bg-end));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Topo */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(5, 25, 29, 0.55);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35em;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #04211c;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Botões gerais */
+    button {
+      font-family: inherit;
+      font-size: 1em;
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 8px 14px;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 14px 24px;
+      font-weight: 800;
+      font-size: 1.08em;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+      padding: 10px 16px;
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      filter: brightness(0.96);
+    }
+
+    /* Container principal */
+    main {
+      width: 100%;
+      max-width: 920px;
+      margin: 22px auto 40px;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-top: -6px;
+      margin-bottom: 20px;
+    }
+
+    /* Lobby */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-weight: 700;
+      font-size: 0.95em;
+    }
+
+    select,
+    input[type="text"] {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1em;
+      font-family: inherit;
+    }
+
+    .mode-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 14px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .mode-card.active {
+      border-color: var(--primary);
+      background: rgba(15, 139, 109, 0.12);
+      box-shadow: 0 0 0 2px rgba(15, 139, 109, 0.25);
+    }
+
+    .mode-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.02em;
+    }
+
+    .mode-card small {
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.35;
+    }
+
+    .players-box {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .players-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .players-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .player-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-input-wrap input {
+      width: 100%;
+    }
+
+    /* Quiz */
+    .turn-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(135deg, #0c6b58, #0f4c5c);
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .turn-active-name {
+      font-size: 1.15em;
+      font-weight: 800;
+    }
+
+    .player-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.88em;
+      font-weight: 700;
+    }
+
+    .player-chip.current {
+      background: #facc15;
+      color: #102a2e;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9em;
+    }
+
+    .timer-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .timer-pill.danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #ef4444;
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #16a34a, #0ea5e9);
+      transition: width 0.25s linear;
+    }
+
+    .question-text {
+      font-size: 1.35em;
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0 0 18px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 15px 16px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.02em;
+      border-radius: 14px;
+      min-height: 68px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .option-btn[data-index="0"] { background: var(--opt-a); }
+    .option-btn[data-index="1"] { background: var(--opt-b); }
+    .option-btn[data-index="2"] { background: var(--opt-c); color: #1a1200; }
+    .option-btn[data-index="3"] { background: var(--opt-d); }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .option-btn.is-correct {
+      background: var(--correct) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px #15803d;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--wrong) !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      border-color: #ffffff;
+    }
+
+    .option-key {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.24);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .option-btn[data-index="2"] .option-key {
+      background: rgba(0, 0, 0, 0.16);
+      color: #1a1200;
+    }
+
+    .feedback-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .feedback-box.ok {
+      border-color: var(--correct);
+    }
+
+    .feedback-box.bad {
+      border-color: var(--wrong);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.08em;
+      margin-bottom: 6px;
+    }
+
+    .round-results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .round-badge {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.9em;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .did-you-know {
+      margin-top: 8px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hint-keys {
+      text-align: center;
+      font-size: 0.85em;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Tela passa o aparelho */
+    .pass-card {
+      text-align: center;
+      padding: 36px 24px;
+    }
+
+    .pass-emoji {
+      font-size: 3em;
+      margin-bottom: 10px;
+    }
+
+    .pass-player-name {
+      font-size: 1.8em;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 8px 0 12px;
+    }
+
+    /* Pódio */
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+
+    .podium-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      font-weight: 700;
+    }
+
+    .podium-item.first {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.14);
+      font-size: 1.12em;
+    }
+
+    /* Modal Acessibilidade */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .a11y-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .a11y-row:last-of-type {
+      border-bottom: none;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 18px;
+      }
+      .question-text {
+        font-size: 1.18em;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">🌿</span>
+      <span>BioArena</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnHome" class="btn-ghost hidden">🏠 Início</button>
+      <button type="button" id="btnA11y" class="btn-ghost" aria-haspopup="dialog">♿ Acessibilidade</button>
+    </div>
+  </header>
+
+  <div id="srStatus" class="sr-only" aria-live="polite"></div>
+
+  <main>
+    <!-- TELA INICIAL / LOBBY -->
+    <section id="screenLobby" class="card">
+      <h1>Bem-vindo ao BioArena</h1>
+      <p class="subtitle">Quiz educativo de Biologia e Mudanças Climáticas. Responda sozinho ou em grupo, um jogador de cada vez.</p>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label>Modo de jogo</label>
+        <div class="mode-cards" role="radiogroup" aria-label="Escolha o modo de jogo">
+          <button type="button" class="mode-card active" data-mode="solo">
+            <strong>👤 1 Jogador</strong>
+            <small>Jogue no seu ritmo com pontuação por velocidade e explicações a cada questão.</small>
+          </button>
+          <button type="button" class="mode-card" data-mode="secret">
+            <strong>🙈 Turno Secreto</strong>
+            <small>Todos respondem à mesma pergunta, um de cada vez. A resposta aparece no fim da rodada.</small>
+          </button>
+          <button type="button" class="mode-card" data-mode="turn">
+            <strong>🎯 Pergunta por Turno</strong>
+            <small>Cada jogador recebe sua própria pergunta na sua vez e vê na hora se acertou.</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="playersBox" class="players-box hidden">
+        <div class="players-header">
+          <strong>Jogadores (2 a 4 pessoas)</strong>
+          <div>
+            <button type="button" id="btnRemovePlayer" class="btn-secondary">− Jogador</button>
+            <button type="button" id="btnAddPlayer" class="btn-secondary">+ Jogador</button>
+          </div>
+        </div>
+        <div id="playersList" class="players-list"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="selectCategory">Categoria</label>
+          <select id="selectCategory">
+            <option value="all">🌍 Todas as Categorias (50 perguntas)</option>
+            <option value="Mudanças Climáticas">🌡️ Mudanças Climáticas (10)</option>
+            <option value="Citologia">🔬 Citologia (10)</option>
+            <option value="Genética & Evolução">🧬 Genética & Evolução (10)</option>
+            <option value="Ecologia">🌱 Ecologia (10)</option>
+            <option value="Corpo Humano">🫀 Corpo Humano (10)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectCount">Quantidade de perguntas</label>
+          <select id="selectCount">
+            <option value="5">5 perguntas (Partida rápida)</option>
+            <option value="10" selected>10 perguntas (Padrão)</option>
+            <option value="20">20 perguntas (Desafio)</option>
+            <option value="50">Todas disponíveis</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" id="btnStart" class="btn-primary">🚀 Começar Partida</button>
+    </section>
+
+    <!-- TELA PASSA O APARELHO (MULTIPLAYER POR TURNO) -->
+    <section id="screenPass" class="card pass-card hidden">
+      <div class="pass-emoji" aria-hidden="true">📱</div>
+      <p id="passSubtitle" class="subtitle" style="margin-bottom: 4px;">Passe o aparelho para:</p>
+      <div id="passPlayerName" class="pass-player-name">Jogador 1</div>
+      <p id="passInfo" class="subtitle"></p>
+      <button type="button" id="btnReadyTurn" class="btn-primary" style="max-width: 320px; margin: 0 auto;">Estou pronto</button>
+    </section>
+
+    <!-- TELA DO QUIZ -->
+    <section id="screenQuiz" class="card hidden">
+      <div class="turn-banner">
+        <div>
+          <small style="opacity: 0.85;">Respondendo agora</small>
+          <div id="activePlayerLabel" class="turn-active-name">Jogador 1</div>
+        </div>
+        <div id="playerChips" class="player-chips"></div>
+      </div>
+
+      <div class="quiz-meta">
+        <span id="metaProgress" class="pill">Pergunta 1 de 10</span>
+        <span id="metaCategory" class="pill">🌡️ Mudanças Climáticas</span>
+        <span id="metaTimer" class="pill timer-pill">⏱️ 30s</span>
+      </div>
+
+      <div class="timer-bar-track" aria-hidden="true">
+        <div id="timerBar" class="timer-bar-fill"></div>
+      </div>
+
+      <h2 id="questionText" class="question-text">Carregando pergunta...</h2>
+
+      <div class="options-grid" id="optionsGrid">
+        <button type="button" class="option-btn" data-index="0">
+          <span class="option-key">A</span>
+          <span class="option-label"></span>
+        </button>
+        <button type="button" class="option-btn" data-index="1">
+          <span class="option-key">B</span>
+          <span class="option-label"></span>
+        </button>
+        <button type="button" class="option-btn" data-index="2">
+          <span class="option-key">C</span>
+          <span class="option-label"></span>
+        </button>
+        <button type="button" class="option-btn" data-index="3">
+          <span class="option-key">D</span>
+          <span class="option-label"></span>
+        </button>
+      </div>
+
+      <div id="feedbackBox" class="feedback-box hidden" role="status">
+        <div id="feedbackTitle" class="feedback-title"></div>
+        <div id="roundResults" class="round-results hidden"></div>
+        <div id="didYouKnow" class="did-you-know"></div>
+      </div>
+
+      <button type="button" id="btnNext" class="btn-primary hidden">Próxima Pergunta ➡️</button>
+      <p class="hint-keys">Dica: clique em uma opção ou use as teclas 1–4 ou A–D no teclado.</p>
+    </section>
+
+    <!-- TELA FINAL / PÓDIO -->
+    <section id="screenPodium" class="card hidden">
+      <h2 style="text-align: center; font-size: 1.7em;">🏆 Fim de Partida — BioArena</h2>
+      <p id="podiumSummary" class="subtitle" style="text-align: center;"></p>
+      <div id="podiumList" class="podium-list"></div>
+      <div style="display: grid; gap: 10px;">
+        <button type="button" id="btnPlayAgain" class="btn-primary">🔄 Jogar Novamente</button>
+        <button type="button" id="btnBackLobby" class="btn-secondary">⚙️ Mudar Configurações</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE ACESSIBILIDADE -->
+  <div id="a11yModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="a11yTitle">
+    <div class="modal-panel">
+      <h2 id="a11yTitle" style="margin-bottom: 12px;">♿ Central de Acessibilidade</h2>
+
+      <div class="a11y-row">
+        <span>Tamanho do texto</span>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" id="btnFontDown" class="btn-secondary">A−</button>
+          <button type="button" id="btnFontUp" class="btn-secondary">A+</button>
+        </div>
+      </div>
+
+      <div class="a11y-row">
+        <span>Alto contraste</span>
+        <button type="button" id="btnContrast" class="btn-secondary">Desligado</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Espaçamento para dislexia</span>
+        <button type="button" id="btnDyslexic" class="btn-secondary">Desligado</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Reduzir animações</span>
+        <button type="button" id="btnMotion" class="btn-secondary">Desligado</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Tempo por pergunta</span>
+        <button type="button" id="btnTime" class="btn-secondary">30s (Padrão)</button>
+      </div>
+
+      <div class="a11y-row">
+        <span>Efeitos sonoros</span>
+        <button type="button" id="btnSound" class="btn-secondary">Ligado</button>
+      </div>
+
+      <button type="button" id="btnCloseA11y" class="btn-primary" style="margin-top: 16px;">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // MUDANÇAS CLIMÁTICAS (10)
+      {
+        cat: "Mudanças Climáticas",
+        q: "Qual gás é o principal responsável pelo aquecimento global causado por humanos?",
+        opts: ["Dióxido de carbono (CO₂)", "Oxigênio (O₂)", "Hélio (He)", "Argônio (Ar)"],
+        ans: 0,
+        info: "A queima de petróleo, carvão e gás natural libera grandes quantidades de CO₂, que retém calor na atmosfera."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "O que acontece com o nível do mar quando as geleiras derretem?",
+        opts: ["Ele diminui", "Ele sobe", "Ele congela", "Ele não muda"],
+        ans: 1,
+        info: "A água das geleiras vai para os oceanos e a água mais quente também se expande, elevando o nível do mar."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "O que é o efeito estufa natural da Terra?",
+        opts: ["Um gás venenoso das fábricas", "A camada que mantém a Terra aquecida para a vida", "Um tipo de chuva ácida", "O derretimento de vulcões"],
+        ans: 1,
+        info: "Sem o efeito estufa natural, a Terra seria gelada demais. O problema atual é o excesso de gases que intensifica esse calor."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "Por que o desmatamento piora as mudanças climáticas?",
+        opts: ["Porque árvores produzem petróleo", "Porque menos árvores absorvem CO₂ do ar", "Porque o solo fica mais frio", "Porque aumenta a neve"],
+        ans: 1,
+        info: "As florestas funcionam como estoques de carbono; quando são derrubadas ou queimadas, esse carbono volta para a atmosfera."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "O que causa o branqueamento dos corais nos oceanos?",
+        opts: ["Excesso de peixes", "Aumento da temperatura da água", "Falta de sal no mar", "Ventos muito fortes"],
+        ans: 1,
+        info: "Com a água quente demais, os corais expulsam as algas que lhes dão cor e alimento, ficando brancos e fragilizados."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "Qual destas é uma fonte de energia limpa e renovável?",
+        opts: ["Carvão mineral", "Óleo diesel", "Energia solar", "Gás natural"],
+        ans: 2,
+        info: "A energia solar e a eólica geram eletricidade sem queimar combustíveis fósseis e sem liberar CO₂ durante o uso."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "O que acontece quando os oceanos absorvem muito CO₂ da atmosfera?",
+        opts: ["A água fica mais ácida", "A água vira doce", "As ondas param", "O mar seca"],
+        ans: 0,
+        info: "Esse processo se chama acidificação dos oceanos e prejudica conchas, corais e muitos animais marinhos."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "Qual é o objetivo principal do Acordo de Paris?",
+        opts: ["Explorar Marte", "Limitar o aquecimento global", "Proibir aviões", "Aumentar o uso de carvão"],
+        ans: 1,
+        info: "Assinado por quase todos os países, o acordo busca manter o aquecimento bem abaixo de 2 °C, tentando limitar a 1,5 °C."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "Por que o gelo branco ajuda a manter a Terra mais fria?",
+        opts: ["Ele absorve todo o calor", "Ele reflete a luz do Sol de volta ao espaço", "Ele cria nuvens de fumaça", "Ele puxa o vento"],
+        ans: 1,
+        info: "Esse reflexo se chama efeito albedo. Quando o gelo derrete, o mar escuro absorve mais calor e acelera o aquecimento."
+      },
+      {
+        cat: "Mudanças Climáticas",
+        q: "Qual gás potente do efeito estufa é liberado quando o solo congelado (permafrost) derrete?",
+        opts: ["Metano", "Nitrogênio puro", "Vapor de ferro", "Ozônio líquido"],
+        ans: 0,
+        info: "O permafrost guarda matéria orgânica congelada há milhares de anos; ao descongelar, libera metano e CO₂."
+      },
+
+      // CITOLOGIA (10)
+      {
+        cat: "Citologia",
+        q: "Qual estrutura é conhecida como a 'usina de energia' da célula?",
+        opts: ["Mitocôndria", "Vacúolo", "Parede celular", "Centríolo"],
+        ans: 0,
+        info: "A mitocôndria realiza a respiração celular e produz ATP, a energia usada pela célula."
+      },
+      {
+        cat: "Citologia",
+        q: "Onde fica guardado o DNA nas células de animais e plantas?",
+        opts: ["Na membrana", "No núcleo", "No ribossomo", "No lisossomo"],
+        ans: 1,
+        info: "Células eucariontes têm um núcleo organizado por membrana que protege o material genético."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual parte envolve a célula e controla o que entra e sai dela?",
+        opts: ["Membrana plasmática", "Ribossomo", "Núcleo", "Mitocôndria"],
+        ans: 0,
+        info: "A membrana plasmática age como um filtro seletivo que mantém o interior da célula equilibrado."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual organela permite às plantas fazer fotossíntese?",
+        opts: ["Lisossomo", "Cloroplasto", "Centríolo", "Flagelo"],
+        ans: 1,
+        info: "Os cloroplastos contêm clorofila, o pigmento verde que capta a luz do Sol para produzir alimento."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual é a função principal dos ribossomos?",
+        opts: ["Produzir proteínas", "Guardar água", "Fazer fotossíntese", "Quebrar ossos"],
+        ans: 0,
+        info: "Os ribossomos leem as instruções genéticas e montam as proteínas necessárias para o corpo."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual estrutura existe na célula vegetal, mas não na célula animal?",
+        opts: ["Núcleo", "Mitocôndria", "Parede celular", "Membrana plasmática"],
+        ans: 2,
+        info: "A parede celular de celulose dá firmeza e proteção extra às células das plantas."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual ser vivo possui células procariontes (sem núcleo definido)?",
+        opts: ["Bactéria", "Cachorro", "Árvore", "Cogumelo"],
+        ans: 0,
+        info: "As bactérias são simples e têm o DNA solto no citoplasma, sem envoltório nuclear."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual organela faz a limpeza e digestão dentro da célula?",
+        opts: ["Lisossomo", "Cloroplasto", "Parede celular", "Cílio"],
+        ans: 0,
+        info: "Os lisossomos têm enzimas que quebram restos celulares e substâncias que não servem mais."
+      },
+      {
+        cat: "Citologia",
+        q: "Para que serve o grande vacúolo nas células das plantas?",
+        opts: ["Produzir sangue", "Armazenar água e substâncias", "Emitir luz", "Mover a folha"],
+        ans: 1,
+        info: "Quando o vacúolo está cheio de água, a planta fica firme; quando seca, a planta murcha."
+      },
+      {
+        cat: "Citologia",
+        q: "Qual organela empacota e envia proteínas para fora da célula?",
+        opts: ["Complexo de Golgi", "Núcleo", "Cloroplasto", "Cromossomo"],
+        ans: 0,
+        info: "O Complexo de Golgi funciona como os 'correios' da célula, organizando e despachando substâncias."
+      },
+
+      // GENÉTICA & EVOLUÇÃO (10)
+      {
+        cat: "Genética & Evolução",
+        q: "Qual molécula carrega as instruções hereditárias dos seres vivos?",
+        opts: ["DNA", "Glicose", "Sal mineral", "Vitamina C"],
+        ans: 0,
+        info: "O DNA funciona como um manual de instruções que passa características de pais para filhos."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Quantos cromossomos existem normalmente em uma célula comum do corpo humano?",
+        opts: ["12", "23", "46", "92"],
+        ans: 2,
+        info: "Temos 46 cromossomos organizados em 23 pares — metade herdada da mãe e metade do pai."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Quem ficou famoso pela teoria da evolução por seleção natural?",
+        opts: ["Isaac Newton", "Charles Darwin", "Albert Einstein", "Marie Curie"],
+        ans: 1,
+        info: "Darwin explicou que seres mais bem adaptados ao ambiente têm mais chance de sobreviver e deixar descendentes."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Quem é considerado o pai da Genética por estudar plantas de ervilha?",
+        opts: ["Gregor Mendel", "Louis Pasteur", "Galileu Galilei", "Nikola Tesla"],
+        ans: 0,
+        info: "Mendel observou como características como cor e formato das sementes passavam de uma geração para outra."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "O que é uma mutação genética?",
+        opts: ["Uma mudança na sequência do DNA", "Uma doença causada por frio", "Um tipo de vitamina", "O crescimento dos ossos"],
+        ans: 0,
+        info: "Mutações são alterações no DNA que podem ser neutras, prejudiciais ou até trazer vantagens na evolução."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "O que chamamos de fenótipo em genética?",
+        opts: ["Apenas o DNA escondido", "As características visíveis de um ser vivo", "O nome científico da espécie", "O alimento do animal"],
+        ans: 1,
+        info: "Cor dos olhos, tipo de cabelo e altura são exemplos de fenótipo, resultado dos genes e do ambiente."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Como os fósseis ajudam os cientistas a estudar a evolução?",
+        opts: ["Mostram restos de seres vivos antigos", "Preveem o clima de amanhã", "Produzem energia elétrica", "Curam infecções"],
+        ans: 0,
+        info: "Os fósseis preservam marcas e ossos em rochas, mostrando como as espécies mudaram ao longo de milhões de anos."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Por que a camuflagem ajuda alguns animais na natureza?",
+        opts: ["Deixa o animal mais pesado", "Ajuda a se esconder de predadores ou presas", "Aumenta a sede", "Faz o animal voar"],
+        ans: 1,
+        info: "Animais que se misturam ao ambiente sobrevivem mais e passam essa característica adiante."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Um gene dominante precisa de quantas cópias para se manifestar?",
+        opts: ["Nenhuma", "Apenas uma", "Três", "Dez"],
+        ans: 1,
+        info: "Basta herdar uma cópia do alelo dominante (de um dos pais) para a característica aparecer."
+      },
+      {
+        cat: "Genética & Evolução",
+        q: "Qual par de cromossomos sexuais é típico do sexo feminino em humanos?",
+        opts: ["XX", "XY", "YY", "XO"],
+        ans: 0,
+        info: "Em geral, células humanas femininas têm o par XX e masculinas têm o par XY."
+      },
+
+      // ECOLOGIA (10)
+      {
+        cat: "Ecologia",
+        q: "Na cadeia alimentar, qual é o papel das plantas e algas?",
+        opts: ["Produtores", "Decompositores", "Carnívoros", "Parasitas"],
+        ans: 0,
+        info: "Produtores fabricam o próprio alimento usando luz solar e servem de base para toda a cadeia alimentar."
+      },
+      {
+        cat: "Ecologia",
+        q: "Qual é a função de fungos e bactérias decompositores na natureza?",
+        opts: ["Caçar animais grandes", "Reciclar matéria orgânica morta para o solo", "Poluir rios", "Impedir a chuva"],
+        ans: 1,
+        info: "Sem os decompositores, folhas e animais mortos se acumulariam e os nutrientes não voltariam para o solo."
+      },
+      {
+        cat: "Ecologia",
+        q: "Por que as abelhas são tão importantes para os ecossistemas?",
+        opts: ["Elas comem lixo plástico", "Elas polinizam flores e ajudam a produzir frutos", "Elas filtram o petróleo", "Elas produzem chuva"],
+        ans: 1,
+        info: "Grande parte das frutas, verduras e plantas silvestres depende da polinização feita por abelhas e outros insetos."
+      },
+      {
+        cat: "Ecologia",
+        q: "O que significa biodiversidade?",
+        opts: ["A variedade de seres vivos em um lugar", "A quantidade de prédios", "O volume de água salgada", "A velocidade do vento"],
+        ans: 0,
+        info: "Quanto maior a biodiversidade, mais equilibrado e resistente fica o ecossistema."
+      },
+      {
+        cat: "Ecologia",
+        q: "Qual é o maior bioma do Brasil em área?",
+        opts: ["Pampa", "Pantanal", "Amazônia", "Caatinga"],
+        ans: 2,
+        info: "A Amazônia cobre cerca de metade do território brasileiro e abriga uma das maiores biodiversidades do planeta."
+      },
+      {
+        cat: "Ecologia",
+        q: "Como se chama a relação ecológica em que os dois seres vivos saem ganhando?",
+        opts: ["Mutualismo", "Parasitismo", "Predatismo", "Competição"],
+        ans: 0,
+        info: "Um exemplo clássico é a abelha e a flor: a abelha ganha néctar e a flor é polinizada."
+      },
+      {
+        cat: "Ecologia",
+        q: "No ciclo da água, o que acontece quando a água líquida vira vapor com o calor do Sol?",
+        opts: ["Evaporação", "Congelamento", "Fusão", "Precipitação"],
+        ans: 0,
+        info: "O vapor sobe, forma nuvens (condensação) e depois volta à Terra em forma de chuva (precipitação)."
+      },
+      {
+        cat: "Ecologia",
+        q: "Qual bioma brasileiro é típico do Nordeste e tem plantas adaptadas à seca, como cactos?",
+        opts: ["Caatinga", "Pampa", "Amazônia", "Mata Atlântica"],
+        ans: 0,
+        info: "A Caatinga é um bioma exclusivamente brasileiro, com fauna e flora únicas adaptadas ao clima semiárido."
+      },
+      {
+        cat: "Ecologia",
+        q: "O que pode acontecer quando uma espécie invasora chega a um novo ambiente?",
+        opts: ["Ela pode desequilibrar e ameaçar espécies nativas", "Ela sempre desaparece no mesmo dia", "Ela cria florestas instantâneas", "Ela limpa o ar"],
+        ans: 0,
+        info: "Sem predadores naturais no novo local, espécies invasoras podem se multiplicar rápido e competir com animais locais."
+      },
+      {
+        cat: "Ecologia",
+        q: "Qual atitude ajuda mais a reduzir o lixo que vai para os aterros?",
+        opts: ["Reduzir, reutilizar e reciclar", "Queimar plástico no quintal", "Jogar pilhas no rio", "Usar mais descartáveis"],
+        ans: 0,
+        info: "Os 3 Rs diminuem a extração de recursos naturais e evitam a poluição do solo e da água."
+      },
+
+      // CORPO HUMANO (10)
+      {
+        cat: "Corpo Humano",
+        q: "Qual órgão bombeia o sangue para todo o corpo humano?",
+        opts: ["Coração", "Fígado", "Estômago", "Rim"],
+        ans: 0,
+        info: "O coração bate cerca de 100 mil vezes por dia para levar oxigênio e nutrientes a todas as células."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Qual é a principal função dos pulmões?",
+        opts: ["Digerir alimentos", "Fazer a troca de oxigênio e gás carbônico", "Produzir ossos", "Filtrar urina"],
+        ans: 1,
+        info: "Nos alvéolos pulmonares, o oxigênio do ar passa para o sangue e o gás carbônico é eliminado."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Qual órgão filtra o sangue e produz a urina?",
+        opts: ["Rim", "Pulmão", "Cérebro", "Pâncreas"],
+        ans: 0,
+        info: "Os dois rins removem resíduos e excesso de água do sangue para manter o organismo limpo."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Qual é o maior órgão do corpo humano?",
+        opts: ["Coração", "Pele", "Fígado", "Estômago"],
+        ans: 1,
+        info: "A pele cobre todo o corpo, protege contra micróbios e ajuda a regular a temperatura."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Qual célula do sangue defende o corpo contra vírus e bactérias?",
+        opts: ["Glóbulo branco", "Plaqueta", "Osso", "Neurônio"],
+        ans: 0,
+        info: "Os glóbulos brancos (leucócitos) formam o exército do sistema imunológico."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "O que fazem os glóbulos vermelhos (hemácias) no sangue?",
+        opts: ["Transportam oxigênio", "Produzem saliva", "Movem os músculos", "Guardam gordura"],
+        ans: 0,
+        info: "Eles contêm hemoglobina, proteína rica em ferro que leva oxigênio dos pulmões para o corpo."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Qual sistema comanda pensamentos, movimentos e sentidos?",
+        opts: ["Sistema nervoso", "Sistema digestório", "Sistema urinário", "Sistema esquelético"],
+        ans: 0,
+        info: "O cérebro, a medula e os nervos enviam sinais elétricos rápidos por todo o corpo."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Para que servem as vacinas no organismo?",
+        opts: ["Ensinar o sistema imune a se defender de doenças", "Substituir o sangue", "Fazer o cabelo crescer", "Aumentar a febre"],
+        ans: 0,
+        info: "A vacina prepara o corpo para reconhecer e combater micróbios perigosos antes de uma infecção grave."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Onde começa a digestão dos alimentos no corpo humano?",
+        opts: ["Na boca", "No coração", "Nos rins", "Nos pulmões"],
+        ans: 0,
+        info: "Os dentes trituram a comida e a saliva já inicia a quebra de carboidratos."
+      },
+      {
+        cat: "Corpo Humano",
+        q: "Qual é a função principal do esqueleto humano?",
+        opts: ["Sustentar o corpo e proteger órgãos internos", "Bombear sangue", "Absorver oxigênio", "Produzir urina"],
+        ans: 0,
+        info: "O crânio protege o cérebro, as costelas protegem coração e pulmões, e os ossos trabalham com os músculos no movimento."
+      }
+    ];
+
+    const state = {
+      mode: "solo", // solo | secret | turn
+      players: [
+        { name: "Jogador 1", score: 0, hits: 0 },
+        { name: "Jogador 2", score: 0, hits: 0 }
+      ],
+      deck: [],
+      qIndex: 0,
+      turnIndex: 0,
+      secretAnswers: [],
+      locked: false,
+      timeLeft: 30,
+      timerId: null,
+      settings: {
+        fontScale: 1,
+        highContrast: false,
+        dyslexic: false,
+        reduceMotion: false,
+        extendedTime: false,
+        sound: true
+      }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const optionButtons = Array.from(document.querySelectorAll(".option-btn"));
+
+    // Áudio simples via Web Audio API (sem arquivos externos)
+    let audioCtx = null;
+    function playTone(freq, duration = 0.14, type = "sine") {
+      if (!state.settings.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function announce(msg) {
+      $("srStatus").textContent = msg;
+    }
+
+    function showScreen(name) {
+      ["screenLobby", "screenPass", "screenQuiz", "screenPodium"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== name);
+      });
+      $("btnHome").classList.toggle("hidden", name === "screenLobby");
+    }
+
+    function getBaseTime() {
+      return state.settings.extendedTime ? 60 : 30;
+    }
+
+    // Lobby: modos e jogadores
+    document.querySelectorAll(".mode-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        state.mode = card.dataset.mode;
+        document.querySelectorAll(".mode-card").forEach((c) => c.classList.toggle("active", c === card));
+        $("playersBox").classList.toggle("hidden", state.mode === "solo");
+        renderPlayerInputs();
+      });
+    });
+
+    function renderPlayerInputs() {
+      const list = $("playersList");
+      list.innerHTML = "";
+      state.players.forEach((p, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "player-input-wrap";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.maxLength = 18;
+        inp.value = p.name;
+        inp.setAttribute("aria-label", "Nome do jogador " + (idx + 1));
+        inp.addEventListener("input", (e) => {
+          state.players[idx].name = e.target.value.trim() || ("Jogador " + (idx + 1));
+        });
+        wrap.appendChild(inp);
+        list.appendChild(wrap);
+      });
+    }
+
+    $("btnAddPlayer").addEventListener("click", () => {
+      if (state.players.length < 4) {
+        state.players.push({ name: "Jogador " + (state.players.length + 1), score: 0, hits: 0 });
+        renderPlayerInputs();
+      }
+    });
+
+    $("btnRemovePlayer").addEventListener("click", () => {
+      if (state.players.length > 2) {
+        state.players.pop();
+        renderPlayerInputs();
+      }
+    });
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      clearInterval(state.timerId);
+      const cat = $("selectCategory").value;
+      const requested = parseInt($("selectCount").value, 10);
+
+      let pool = cat === "all" ? QUESTIONS.slice() : QUESTIONS.filter((q) => q.cat === cat);
+      pool = shuffle(pool).slice(0, Math.min(requested, pool.length));
+
+      state.deck = pool;
+      state.qIndex = 0;
+      state.turnIndex = 0;
+      state.secretAnswers = [];
+      state.locked = false;
+
+      if (state.mode === "solo") {
+        state.activePlayers = [{ name: "Você", score: 0, hits: 0 }];
+      } else {
+        state.activePlayers = state.players.map((p, i) => ({
+          name: p.name.trim() || ("Jogador " + (i + 1)),
+          score: 0,
+          hits: 0
+        }));
+      }
+
+      if (state.mode === "solo") {
+        openQuestionScreen();
+      } else {
+        openPassScreen();
+      }
+    }
+
+    function openPassScreen() {
+      clearInterval(state.timerId);
+      const player = state.activePlayers[state.turnIndex];
+      $("passPlayerName").textContent = player.name;
+      if (state.mode === "secret") {
+        $("passSubtitle").textContent = "Turno Secreto — passe o aparelho para:";
+        $("passInfo").textContent = `Pergunta ${state.qIndex + 1} de ${state.deck.length}. Sua escolha ficará oculta até todos responderem.`;
+      } else {
+        $("passSubtitle").textContent = "Pergunta por Turno — vez de:";
+        $("passInfo").textContent = `Pergunta ${state.qIndex + 1} de ${state.deck.length}. Prepare-se para responder!`;
+      }
+      showScreen("screenPass");
+      announce("Vez de " + player.name);
+    }
+
+    $("btnReadyTurn").addEventListener("click", () => {
+      openQuestionScreen();
+    });
+
+    function renderChips() {
+      const container = $("playerChips");
+      container.innerHTML = "";
+      state.activePlayers.forEach((p, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "player-chip" + (idx === state.turnIndex ? " current" : "");
+        chip.textContent = `${p.name}: ${p.score} pts`;
+        container.appendChild(chip);
+      });
+    }
+
+    function openQuestionScreen() {
+      clearInterval(state.timerId);
+      const q = state.deck[state.qIndex];
+      const player = state.activePlayers[state.turnIndex];
+
+      state.locked = false;
+      state.timeLeft = getBaseTime();
+
+      $("activePlayerLabel").textContent = player.name;
+      renderChips();
+      $("metaProgress").textContent = `Pergunta ${state.qIndex + 1} de ${state.deck.length}`;
+      $("metaCategory").textContent = q.cat;
+      $("questionText").textContent = q.q;
+
+      $("feedbackBox").classList.add("hidden");
+      $("feedbackBox").classList.remove("ok", "bad");
+      $("roundResults").classList.add("hidden");
+      $("btnNext").classList.add("hidden");
+
+      // Garante que todos os 4 botões fiquem totalmente ativos e limpos
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = false;
+        btn.classList.remove("is-correct", "is-wrong");
+        btn.querySelector(".option-label").textContent = q.opts[idx];
+      });
+
+      showScreen("screenQuiz");
+      updateTimerUI();
+      startTimer();
+      announce(`Pergunta ${state.qIndex + 1}. Vez de ${player.name}. ${q.q}`);
+    }
+
+    function updateTimerUI() {
+      const total = getBaseTime();
+      const pct = Math.max(0, (state.timeLeft / total) * 100);
+      $("metaTimer").textContent = `⏱️ ${state.timeLeft}s`;
+      $("metaTimer").classList.toggle("danger", state.timeLeft <= 7);
+      $("timerBar").style.width = pct + "%";
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          handleAnswer(-1); // Tempo esgotado
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(chosenIdx) {
+      if (state.locked) return;
+      state.locked = true;
+      clearInterval(state.timerId);
+
+      const q = state.deck[state.qIndex];
+      const player = state.activePlayers[state.turnIndex];
+      const isCorrect = chosenIdx === q.ans;
+      const earned = isCorrect ? 100 + state.timeLeft * 5 : 0;
+
+      // MODO TURNO SECRETO
+      if (state.mode === "secret") {
+        state.secretAnswers.push({
+          playerIndex: state.turnIndex,
+          chosenIdx,
+          isCorrect,
+          earned
+        });
+
+        if (isCorrect) {
+          player.score += earned;
+          player.hits += 1;
+        }
+
+        playTone(520, 0.1);
+        optionButtons.forEach((btn) => (btn.disabled = true));
+
+        // Ainda faltam jogadores nesta mesma pergunta?
+        if (state.turnIndex < state.activePlayers.length - 1) {
+          state.turnIndex += 1;
+          openPassScreen();
+        } else {
+          // Todos responderam: revelar resultado da rodada
+          revealSecretRound(q);
+        }
+        return;
+      }
+
+      // MODO SOLO OU PERGUNTA POR TURNO
+      if (isCorrect) {
+        player.score += earned;
+        player.hits += 1;
+        playTone(660, 0.16);
+      } else {
+        playTone(220, 0.2, "sawtooth");
+      }
+
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.ans) btn.classList.add("is-correct");
+        else if (idx === chosenIdx) btn.classList.add("is-wrong");
+      });
+
+      renderChips();
+      const fb = $("feedbackBox");
+      fb.classList.remove("hidden", "ok", "bad");
+      fb.classList.add(isCorrect ? "ok" : "bad");
+
+      if (chosenIdx === -1) {
+        $("feedbackTitle").textContent = "⏰ Tempo esgotado!";
+      } else if (isCorrect) {
+        $("feedbackTitle").textContent = `✅ Muito bem, ${player.name}! +${earned} pontos`;
+      } else {
+        $("feedbackTitle").textContent = `❌ Quase! A resposta certa era: ${q.opts[q.ans]}`;
+      }
+
+      $("didYouKnow").innerHTML = `<strong>Você sabia?</strong> ${q.info}`;
+      $("btnNext").textContent = state.qIndex + 1 >= state.deck.length ? "🏆 Ver Pódio Final" : "Próxima Pergunta ➡️";
+      $("btnNext").classList.remove("hidden");
+      announce($("feedbackTitle").textContent);
+    }
+
+    function revealSecretRound(q) {
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.ans) btn.classList.add("is-correct");
+      });
+
+      renderChips();
+      const fb = $("feedbackBox");
+      fb.classList.remove("hidden", "ok", "bad");
+      fb.classList.add("ok");
+      $("feedbackTitle").textContent = `🎯 Resposta correta: ${q.opts[q.ans]}`;
+
+      const resultsEl = $("roundResults");
+      resultsEl.innerHTML = "";
+      resultsEl.classList.remove("hidden");
+
+      state.secretAnswers.forEach((item) => {
+        const p = state.activePlayers[item.playerIndex];
+        const badge = document.createElement("span");
+        badge.className = "round-badge";
+        if (item.isCorrect) {
+          badge.textContent = `✅ ${p.name} (+${item.earned} pts)`;
+        } else if (item.chosenIdx === -1) {
+          badge.textContent = `⏰ ${p.name} (tempo esgotado)`;
+        } else {
+          badge.textContent = `❌ ${p.name}`;
+        }
+        resultsEl.appendChild(badge);
+      });
+
+      $("didYouKnow").innerHTML = `<strong>Você sabia?</strong> ${q.info}`;
+      $("btnNext").textContent = state.qIndex + 1 >= state.deck.length ? "🏆 Ver Pódio Final" : "Próxima Rodada ➡️";
+      $("btnNext").classList.remove("hidden");
+    }
+
+    $("btnNext").addEventListener("click", () => {
+      state.qIndex += 1;
+      if (state.qIndex >= state.deck.length) {
+        showPodium();
+        return;
+      }
+
+      if (state.mode === "solo") {
+        openQuestionScreen();
+      } else if (state.mode === "secret") {
+        state.turnIndex = 0;
+        state.secretAnswers = [];
+        openPassScreen();
+      } else {
+        // Pergunta por turno: alterna para o próximo jogador
+        state.turnIndex = (state.turnIndex + 1) % state.activePlayers.length;
+        openPassScreen();
+      }
+    });
+
+    function showPodium() {
+      clearInterval(state.timerId);
+      const ranked = state.activePlayers.slice().sort((a, b) => b.score - a.score);
+      const list = $("podiumList");
+      list.innerHTML = "";
+
+      const medals = ["🥇", "🥈", "🥉", "🏅"];
+      ranked.forEach((p, idx) => {
+        const item = document.createElement("div");
+        item.className = "podium-item" + (idx === 0 ? " first" : "");
+        item.innerHTML = `<span>${medals[idx] || "🏅"} ${p.name}</span><span>${p.score} pts (${p.hits} acertos)</span>`;
+        list.appendChild(item);
+      });
+
+      $("podiumSummary").textContent =
+        state.mode === "solo"
+          ? `Você concluiu ${state.deck.length} perguntas e acertou ${ranked[0].hits}!`
+          : `Vitória de ${ranked[0].name} com ${ranked[0].score} pontos!`;
+
+      showScreen("screenPodium");
+      playTone(784, 0.25);
+    }
+
+    // Eventos dos 4 botões de resposta
+    optionButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => handleAnswer(idx));
+    });
+
+    // Atalhos de teclado (1-4, A-D e Enter)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (!$("a11yModal").classList.contains("hidden")) {
+        if (e.key === "Escape") $("a11yModal").classList.add("hidden");
+        return;
+      }
+
+      if (!$("screenQuiz").classList.contains("hidden")) {
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+        const k = e.key.toLowerCase();
+        if (k in keyMap && !state.locked) {
+          e.preventDefault();
+          handleAnswer(keyMap[k]);
+        } else if (e.key === "Enter" && !$("btnNext").classList.contains("hidden")) {
+          e.preventDefault();
+          $("btnNext").click();
+        }
+      } else if (!$("screenPass").classList.contains("hidden") && e.key === "Enter") {
+        e.preventDefault();
+        $("btnReadyTurn").click();
+      }
+    });
+
+    // Navegação geral
+    $("btnStart").addEventListener("click", startGame);
+    $("btnPlayAgain").addEventListener("click", startGame);
+    $("btnBackLobby").addEventListener("click", () => {
+      clearInterval(state.timerId);
+      showScreen("screenLobby");
+    });
+    $("btnHome").addEventListener("click", () => {
+      clearInterval(state.timerId);
+      showScreen("screenLobby");
+    });
+
+    // Central de Acessibilidade
+    function applyA11y() {
+      const s = state.settings;
+      document.documentElement.style.setProperty("--font-scale", s.fontScale);
+      document.body.classList.toggle("high-contrast", s.highContrast);
+      document.body.classList.toggle("dyslexic-mode", s.dyslexic);
+      document.body.classList.toggle("reduce-motion", s.reduceMotion);
+
+      $("btnContrast").textContent = s.highContrast ? "Ligado" : "Desligado";
+      $("btnDyslexic").textContent = s.dyslexic ? "Ligado" : "Desligado";
+      $("btnMotion").textContent = s.reduceMotion ? "Ligado" : "Desligado";
+      $("btnTime").textContent = s.extendedTime ? "60s (Estendido)" : "30s (Padrão)";
+      $("btnSound").textContent = s.sound ? "Ligado" : "Desligado";
+
+      try {
+        localStorage.setItem("bioarena_a11y", JSON.stringify(s));
+      } catch (_) {}
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("bioarena_a11y") || "null");
+      if (saved) Object.assign(state.settings, saved);
+    } catch (_) {}
+    applyA11y();
+
+    $("btnA11y").addEventListener("click", () => $("a11yModal").classList.remove("hidden"));
+    $("btnCloseA11y").addEventListener("click", () => $("a11yModal").classList.add("hidden"));
+    $("a11yModal").addEventListener("click", (e) => {
+      if (e.target === $("a11yModal")) $("a11yModal").classList.add("hidden");
+    });
+
+    $("btnFontUp").addEventListener("click", () => {
+      state.settings.fontScale = Math.min(1.35, +(state.settings.fontScale + 0.1).toFixed(2));
+      applyA11y();
+    });
+    $("btnFontDown").addEventListener("click", () => {
+      state.settings.fontScale = Math.max(0.85, +(state.settings.fontScale - 0.1).toFixed(2));
+      applyA11y();
+    });
+    $("btnContrast").addEventListener("click", () => {
+      state.settings.highContrast = !state.settings.highContrast;
+      applyA11y();
+    });
+    $("btnDyslexic").addEventListener("click", () => {
+      state.settings.dyslexic = !state.settings.dyslexic;
+      applyA11y();
+    });
+    $("btnMotion").addEventListener("click", () => {
+      state.settings.reduceMotion = !state.settings.reduceMotion;
+      applyA11y();
+    });
+    $("btnTime").addEventListener("click", () => {
+      state.settings.extendedTime = !state.settings.extendedTime;
+      applyA11y();
+    });
+    $("btnSound").addEventListener("click", () => {
+      state.settings.sound = !state.settings.sound;
+      applyA11y();
+    });
+
+    renderPlayerInputs();
+  </script>
+</body>
+</html>
